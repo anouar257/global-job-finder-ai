@@ -1,0 +1,172 @@
+<!-- Modern Login Page with Glassmorphism -->
+<div class="min-h-screen flex items-center justify-center relative overflow-hidden">
+  <!-- Animated Background Gradient -->
+  <div class="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 animate-gradient"></div>
+  <div class="absolute inset-0 bg-[url('/assets/pattern.svg')] opacity-10"></div>
+  
+  <!-- Dark Mode Toggle -->
+  <button (click)="toggleDarkMode()" class="absolute top-6 right-6 z-50 p-3 rounded-full glass-card hover:scale-110 transition-transform">
+    @if (isDarkMode) {
+      <span class="text-2xl">☀️</span>
+    } @else {
+      <span class="text-2xl">🌙</span>
+    }
+  </button>
+
+  <!-- Glass Card Container -->
+  <div class="relative z-10 max-w-md w-full mx-4 glass-card p-8 rounded-2xl shadow-2xl backdrop-blur-lg animate-fade-in">
+    <!-- Logo & Title -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 animate-bounce-slow">
+        <span class="text-3xl">🌍</span>
+      </div>
+      <h2 class="text-3xl font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+        Global Job Finder AI
+      </h2>
+      <p class="mt-2 text-gray-600 dark:text-gray-300">
+        Bienvenue! Connectez-vous pour continuer
+      </p>
+    </div>
+
+    <!-- Login Form -->
+    <form class="space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Form Fields with Icons -->
+      <div class="space-y-5">
+        <!-- Email Field -->
+        <div class="relative">
+          <label for="email" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+            📧 Adresse Email
+          </label>
+          <div class="relative">
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              class="modern-input pl-4 pr-4 py-3 w-full rounded-lg border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900 transition-all duration-300 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              placeholder="votre@email.com"
+              [class.border-red-500]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+              [class.border-green-500]="loginForm.get('email')?.valid && loginForm.get('email')?.touched"
+            />
+            @if (loginForm.get('email')?.valid && loginForm.get('email')?.touched) {
+              <div class="absolute right-3 top-3 text-green-500 animate-check">
+                ✓
+              </div>
+            }
+          </div>
+          @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1 animate-shake">
+              <span>⚠️</span> Veuillez entrer un email valide
+            </p>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="relative">
+          <label for="password" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+            🔒 Mot de passe
+          </label>
+          <div class="relative">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              class="modern-input pl-4 pr-12 py-3 w-full rounded-lg border-2 border-gray-200 dark:border-gray-600 focus:border-purple-500 focus:ring-4 focus:ring-purple-200 dark:focus:ring-purple-900 transition-all duration-300 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              placeholder="••••••••"
+              [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+              [class.border-green-500]="loginForm.get('password')?.valid && loginForm.get('password')?.touched"
+            />
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+            >
+              @if (showPassword) {
+                <span>👁️</span>
+              } @else {
+                <span>🙈</span>
+              }
+            </button>
+          </div>
+          @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+            <p class="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1 animate-shake">
+              <span>⚠️</span> Le mot de passe est requis
+            </p>
+          }
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 cursor-pointer group">
+            <input type="checkbox" [(ngModel)]="rememberMe" [ngModelOptions]="{standalone: true}" class="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500" />
+            <span class="text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">Se souvenir de moi</span>
+          </label>
+          <button type="button" class="text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors" (click)="onForgotPassword()">
+            Mot de passe oublié?
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Message with Animation -->
+      @if (errorMessage) {
+        <div class="bg-red-50 dark:bg-red-900/30 border-2 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg flex items-center gap-3 animate-slide-down">
+          <span class="text-xl">❌</span>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- Submit Button with Loading State -->
+      <div>
+        <button 
+          type="submit" 
+          [disabled]="loading || loginForm.invalid" 
+          class="w-full py-3 px-6 text-white font-semibold rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 active:scale-95 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg hover:shadow-xl"
+        >
+          @if (loading) {
+            <span class="flex items-center justify-center gap-2">
+              <span class="animate-spin inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full"></span>
+              <span>Connexion en cours...</span>
+            </span>
+          } @else {
+            <span class="flex items-center justify-center gap-2">
+              <span>Se connecter</span>
+              <span>→</span>
+            </span>
+          }
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-4 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">ou continuez avec</span>
+        </div>
+      </div>
+
+      <!-- Social Login Buttons -->
+      <div class="grid grid-cols-3 gap-3">
+        <button type="button" (click)="socialLogin('google')" class="social-btn group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">🔵</span>
+        </button>
+        <button type="button" (click)="socialLogin('github')" class="social-btn group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">⚫</span>
+        </button>
+        <button type="button" (click)="socialLogin('linkedin')" class="social-btn group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">🔷</span>
+        </button>
+      </div>
+
+      <!-- Sign Up Link -->
+      <div class="text-center pt-4">
+        <p class="text-gray-600 dark:text-gray-300">
+          Pas encore de compte?
+          <a routerLink="/register" class="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all">
+            Créer un compte →
+          </a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>

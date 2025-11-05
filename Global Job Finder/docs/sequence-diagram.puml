@@ -1,0 +1,74 @@
+@startuml Sequence Diagram - Job Search with AI Summary
+actor "Job Seeker" as User
+participant "Angular\nFrontend" as Frontend
+participant "AuthGuard" as Guard
+participant "JobController" as Controller
+participant "JobService" as Service
+participant "JobRepository" as Repo
+database "MySQL\nDatabase" as DB
+participant "AiSummarizer\nService" as AiService
+participant "FastAPI\nAI Service" as AI
+
+== Authentication ==
+User -> Frontend: Navigate to /jobs
+Frontend -> Guard: canActivate()
+Guard -> Guard: Check JWT token
+Guard --> Frontend: Authorized
+
+== Job Search ==
+User -> Frontend: Search jobs\n(keyword, location)
+Frontend -> Controller: GET /api/jobs/search\n+ JWT Header
+Controller -> Service: searchJobs(params)
+Service -> Repo: searchJobs(keyword, location, pageable)
+Repo -> DB: SELECT * FROM jobs WHERE...
+DB --> Repo: Job records
+Repo --> Service: Page<Job>
+Service --> Controller: Page<JobDTO>
+Controller --> Frontend: 200 OK + Job list
+Frontend --> User: Display job cards
+
+== View Job Details with AI Summary ==
+User -> Frontend: Click on job card
+Frontend -> Controller: GET /api/jobs/{id}
+Controller -> Service: getJobById(id)
+Service -> Repo: findById(id)
+Repo -> DB: SELECT * FROM jobs WHERE id=?
+DB --> Repo: Job record
+Repo --> Service: Job
+Service --> Controller: JobDTO
+Controller --> Frontend: 200 OK + Job details
+Frontend --> User: Show job modal
+
+Frontend -> Controller: GET /api/jobs/{id}/summarize
+Controller -> Service: getJobById(id)
+Service -> Repo: findById(id)
+Repo -> DB: SELECT * FROM jobs WHERE id=?
+DB --> Repo: Job record
+Repo --> Service: Job
+Service --> Controller: Job description
+
+Controller -> AiService: summarizeJobDescription(description)
+AiService -> AI: POST /summarize\n{text, sentence_count}
+AI -> AI: LSA Algorithm\n(Sumy library)
+AI --> AiService: {summary}
+AiService --> Controller: Summary text
+Controller --> Frontend: 200 OK + Summary
+Frontend --> User: Display AI summary\nin modal
+
+== Scheduled Job Fetch ==
+activate "Cron Scheduler" as Cron
+Cron -> "JobFetchService": fetchJobsFromExternalAPIs()
+activate "JobFetchService" as Fetch
+Fetch -> "External APIs": GET /api/remote-jobs
+"External APIs" --> Fetch: Job data (JSON)
+Fetch -> Repo: save(Job)
+Repo -> DB: INSERT INTO jobs...
+DB --> Repo: Success
+Fetch -> "External APIs": GET /api/job-board-api
+"External APIs" --> Fetch: Job data (JSON)
+Fetch -> Repo: save(Job)
+Repo -> DB: INSERT INTO jobs...
+DB --> Repo: Success
+deactivate Fetch
+
+@enduml

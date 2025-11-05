@@ -1,0 +1,31 @@
+/* Profile Component Styles */
+
+/* Smooth transitions for dark mode */
+:host {
+  --transition-duration: 300ms;
+}
+
+/* Input focus states */
+input:focus,
+textarea:focus {
+  outline: none;
+}
+
+/* Textarea resize handle */
+textarea {
+  resize: vertical;
+}
+
+/* Animation for file upload */
+@keyframes pulse-upload {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.uploading {
+  animation: pulse-upload 1.5s ease-in-out infinite;
+}

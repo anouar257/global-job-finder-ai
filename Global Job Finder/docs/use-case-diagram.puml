@@ -1,0 +1,46 @@
+@startuml Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Job Seeker" as user
+actor "System Scheduler" as scheduler
+actor "External Job APIs" as api
+
+rectangle "Global Job Finder AI" {
+  usecase "Register Account" as UC1
+  usecase "Login" as UC2
+  usecase "Search Jobs" as UC3
+  usecase "View Job Details" as UC4
+  usecase "Get AI Summary" as UC5
+  usecase "Apply for Job" as UC6
+  usecase "Fetch Jobs from APIs" as UC7
+  usecase "Filter Jobs" as UC8
+}
+
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+user --> UC5
+user --> UC6
+user --> UC8
+
+UC3 ..> UC8 : <<include>>
+UC4 ..> UC5 : <<include>>
+
+scheduler --> UC7
+UC7 --> api
+
+note right of UC7
+  Scheduled task runs
+  every 12 hours to fetch
+  jobs from Remotive and
+  Arbeitnow APIs
+end note
+
+note right of UC5
+  AI service generates
+  summary using LSA
+  algorithm
+end note
+@enduml

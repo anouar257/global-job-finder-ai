@@ -1,0 +1,56 @@
+# General
+.DS_Store
+*.log
+*.tmp
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Backend (Spring Boot)
+job-portal-service/target/
+job-portal-service/.mvn/
+job-portal-service/mvnw
+job-portal-service/mvnw.cmd
+job-portal-service/.classpath
+job-portal-service/.project
+job-portal-service/.settings/
+job-portal-service/bin/
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.npm/
+frontend/npm-debug.log*
+frontend/yarn-error.log*
+
+# AI Service (Python)
+ai-summarizer-service/__pycache__/
+ai-summarizer-service/*.pyc
+ai-summarizer-service/*.pyo
+ai-summarizer-service/*.pyd
+ai-summarizer-service/venv/
+ai-summarizer-service/.env
+ai-summarizer-service/.pytest_cache/
+
+# Docker
+.docker/
+
+# Database
+*.sql
+*.db
+*.sqlite
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+Thumbs.db

@@ -1,0 +1,135 @@
+@startuml Class Diagram
+!define ENTITY_COLOR #E8F5E9
+!define SERVICE_COLOR #E3F2FD
+!define CONTROLLER_COLOR #FFF9C4
+
+package "job-portal-service" {
+  
+  package "Model" <<Rectangle>> ENTITY_COLOR {
+    class User {
+      -Long id
+      -String email
+      -String password
+      -String fullName
+      -Role role
+      -LocalDateTime createdAt
+      +getAuthorities()
+      +getUsername()
+    }
+    
+    class Job {
+      -Long id
+      -String title
+      -String company
+      -String description
+      -String jobType
+      -String location
+      -String salary
+      -String url
+      -String externalId
+      -String sourceApi
+      -LocalDateTime publishedAt
+    }
+    
+    enum Role {
+      USER
+      ADMIN
+    }
+  }
+  
+  package "Repository" <<Rectangle>> SERVICE_COLOR {
+    interface UserRepository {
+      +findByEmail(String): Optional<User>
+      +existsByEmail(String): boolean
+    }
+    
+    interface JobRepository {
+      +findByExternalId(String): Optional<Job>
+      +searchJobs(String, String, String, Pageable): Page<Job>
+    }
+  }
+  
+  package "Service" <<Rectangle>> SERVICE_COLOR {
+    class AuthService {
+      -UserRepository userRepository
+      -PasswordEncoder passwordEncoder
+      -JwtUtil jwtUtil
+      +register(RegisterRequest): AuthResponse
+      +login(AuthRequest): AuthResponse
+    }
+    
+    class JobService {
+      -JobRepository jobRepository
+      +searchJobs(params, Pageable): Page<JobDTO>
+      +getJobById(Long): JobDTO
+      +createJob(JobDTO): JobDTO
+    }
+    
+    class JobFetchService {
+      -JobRepository jobRepository
+      +fetchJobsFromExternalAPIs(): void
+      -fetchFromRemotive(): int
+      -fetchFromArbeitnow(): int
+    }
+    
+    class AiSummarizerService {
+      -String aiServiceUrl
+      +summarizeJobDescription(String): String
+    }
+  }
+  
+  package "Controller" <<Rectangle>> CONTROLLER_COLOR {
+    class AuthController {
+      -AuthService authService
+      +register(RegisterRequest): AuthResponse
+      +login(AuthRequest): AuthResponse
+    }
+    
+    class JobController {
+      -JobService jobService
+      -AiSummarizerService aiService
+      +searchJobs(params): Page<JobDTO>
+      +getJobById(Long): JobDTO
+      +summarizeJob(Long): Map
+    }
+  }
+  
+  package "Security" <<Rectangle>> SERVICE_COLOR {
+    class JwtUtil {
+      -String secret
+      +generateToken(String): String
+      +validateToken(String, UserDetails): Boolean
+      +extractUsername(String): String
+    }
+    
+    class JwtAuthenticationFilter {
+      -JwtUtil jwtUtil
+      +doFilterInternal()
+    }
+  }
+}
+
+package "ai-summarizer-service" {
+  class FastAPIApp {
+    +summarize_text(request): SummarizeResponse
+  }
+  
+  class LsaSummarizer {
+    +summarize(document, count): sentences[]
+  }
+}
+
+User --> Role
+UserRepository --> User
+JobRepository --> Job
+AuthService --> UserRepository
+AuthService --> JwtUtil
+JobService --> JobRepository
+JobFetchService --> JobRepository
+AuthController --> AuthService
+JobController --> JobService
+JobController --> AiSummarizerService
+AiSummarizerService --> FastAPIApp
+FastAPIApp --> LsaSummarizer
+
+@enduml

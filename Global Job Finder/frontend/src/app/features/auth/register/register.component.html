@@ -1,0 +1,201 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 flex items-center justify-center p-4 relative overflow-hidden">
+  <!-- Animated Background Elements -->
+  <div class="absolute top-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+  <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 w-full max-w-md">
+    <!-- Dark Mode Toggle -->
+    <button 
+      (click)="toggleDarkMode()"
+      class="absolute -top-16 right-0 p-3 rounded-full bg-white/20 hover:bg-white/30 text-white transition-all backdrop-blur-md"
+      title="Toggle Dark Mode"
+    >
+      @if (isDarkMode) {
+        <span class="text-2xl">☀️</span>
+      } @else {
+        <span class="text-2xl">🌙</span>
+      }
+    </button>
+
+    <!-- Card Container -->
+    <div class="glass-card rounded-3xl shadow-2xl p-8 border border-white/20 backdrop-blur-xl">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-purple-600 mb-4 shadow-lg">
+          <span class="text-3xl">🌍</span>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-2">Global Job Finder AI</h1>
+        <p class="text-blue-100 text-lg">Créez votre compte</p>
+        <p class="text-blue-200 text-sm mt-1">Rejoignez notre plateforme aujourd'hui</p>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <!-- Full Name -->
+        <div>
+          <label for="fullName" class="block text-sm font-semibold text-white mb-2">
+            <span class="mr-2">👤</span> Nom Complet
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            placeholder="Jean Dupont"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border-2 border-white/20 text-white placeholder-white/50 focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all backdrop-blur-sm"
+          />
+          @if (registerForm.get('fullName')?.hasError('required') && registerForm.get('fullName')?.touched) {
+            <p class="text-red-300 text-xs mt-1">Le nom est requis</p>
+          }
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-sm font-semibold text-white mb-2">
+            <span class="mr-2">📧</span> Adresse Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="votre.email@example.com"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border-2 border-white/20 text-white placeholder-white/50 focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all backdrop-blur-sm"
+          />
+          @if (registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched) {
+            <p class="text-red-300 text-xs mt-1">L'email est requis</p>
+          }
+          @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+            <p class="text-red-300 text-xs mt-1">Email invalide</p>
+          }
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-sm font-semibold text-white mb-2">
+            <span class="mr-2">🔐</span> Mot de passe
+          </label>
+          <div class="relative">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              class="w-full px-4 py-3 rounded-xl bg-white/10 border-2 border-white/20 text-white placeholder-white/50 focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all backdrop-blur-sm"
+            />
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
+            >
+              @if (showPassword) {
+                <span>👁️</span>
+              } @else {
+                <span>👁️‍🗨️</span>
+              }
+            </button>
+          </div>
+          <p class="text-blue-200 text-xs mt-1">Minimum 6 caractères</p>
+          @if (registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched) {
+            <p class="text-red-300 text-xs mt-1">Le mot de passe est requis</p>
+          }
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label for="confirmPassword" class="block text-sm font-semibold text-white mb-2">
+            <span class="mr-2">🔐</span> Confirmer le mot de passe
+          </label>
+          <div class="relative">
+            <input
+              id="confirmPassword"
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="••••••••"
+              class="w-full px-4 py-3 rounded-xl bg-white/10 border-2 border-white/20 text-white placeholder-white/50 focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all backdrop-blur-sm"
+            />
+            <button
+              type="button"
+              (click)="toggleConfirmPasswordVisibility()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
+            >
+              @if (showConfirmPassword) {
+                <span>👁️</span>
+              } @else {
+                <span>👁️‍🗨️</span>
+              }
+            </button>
+          </div>
+          @if (registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched) {
+            <p class="text-red-300 text-xs mt-1">Les mots de passe ne correspondent pas</p>
+          }
+        </div>
+
+        <!-- Error Message -->
+        @if (errorMessage) {
+          <div class="bg-red-500/20 border-2 border-red-400 rounded-xl p-4 flex items-start gap-3">
+            <span class="text-2xl">❌</span>
+            <div>
+              <p class="text-red-200 font-semibold">Erreur</p>
+              <p class="text-red-100 text-sm">{{ errorMessage }}</p>
+            </div>
+          </div>
+        }
+
+        <!-- Success Message -->
+        @if (successMessage) {
+          <div class="bg-green-500/20 border-2 border-green-400 rounded-xl p-4 flex items-start gap-3">
+            <span class="text-2xl">✅</span>
+            <div>
+              <p class="text-green-200 font-semibold">Succès</p>
+              <p class="text-green-100 text-sm">{{ successMessage }}</p>
+            </div>
+          </div>
+        }
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          [disabled]="loading || registerForm.invalid"
+          class="w-full py-3 px-4 rounded-xl font-bold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 transition-all shadow-lg duration-200"
+        >
+          @if (loading) {
+            <span class="flex items-center justify-center gap-2">
+              <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+              Création du compte...
+            </span>
+          } @else {
+            <span class="flex items-center justify-center gap-2">
+              <span>✨</span> S'inscrire
+            </span>
+          }
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-6">
+        <div class="flex-1 h-px bg-white/20"></div>
+        <span class="text-white/60 text-sm">ou</span>
+        <div class="flex-1 h-px bg-white/20"></div>
+      </div>
+
+      <!-- Sign In Link -->
+      <div class="text-center">
+        <p class="text-white/80 text-sm">
+          Vous avez déjà un compte?
+          <button
+            type="button"
+            (click)="goToLogin()"
+            class="font-bold text-white hover:text-blue-200 transition-colors underline"
+          >
+            Se connecter
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="text-center text-white/60 text-xs mt-6">
+      En vous inscrivant, vous acceptez nos conditions d'utilisation
+    </p>
+  </div>
+</div>
