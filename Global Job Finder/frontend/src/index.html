@@ -6,6 +6,30 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // FORCE polyfills BEFORE any other scripts load
+    window.global = window;
+    window.globalThis = window;
+    globalThis.global = globalThis;
+    
+    // Process polyfill
+    window.process = { env: {}, browser: true, version: '', platform: 'browser' };
+    globalThis.process = window.process;
+    
+    // Buffer polyfill
+    window.Buffer = undefined;
+    globalThis.Buffer = undefined;
+    
+    // Additional Node.js globals that might be needed
+    window.setImmediate = window.setImmediate || function(fn) { return setTimeout(fn, 0); };
+    window.clearImmediate = window.clearImmediate || clearTimeout;
+    
+    console.log('Global polyfills applied:', { 
+      global: typeof global, 
+      process: typeof process, 
+      Buffer: typeof Buffer 
+    });
+  </script>
 </head>
 <body>
   <app-root></app-root>

@@ -2,6 +2,8 @@ package com.globaljobfinder.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.globaljobfinder.dto.JobMatchEvent;
+import com.globaljobfinder.kafka.JobEventProducer;
 import com.globaljobfinder.model.Job;
 import com.globaljobfinder.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.time.format.DateTimeFormatter;
 public class JobFetchService {
 
     private final JobRepository jobRepository;
+    private final JobEventProducer jobEventProducer;
     private final RestTemplate restTemplate = new RestTemplate();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -73,7 +76,8 @@ public class JobFetchService {
                                             jobNode.get("publication_date").asText() : null))
                                 .build();
                         
-                        jobRepository.save(job);
+                        Job savedJob = jobRepository.save(job);
+                        publishJobEvent(savedJob);
                         count++;
                     }
                 }
@@ -122,7 +126,8 @@ public class JobFetchService {
                                             jobNode.get("created_at").asText() : null))
                                 .build();
                         
-                        jobRepository.save(job);
+                        Job savedJob = jobRepository.save(job);
+                        publishJobEvent(savedJob);
                         count++;
                     }
                 }
@@ -191,6 +196,42 @@ public class JobFetchService {
                     return LocalDateTime.now();
                 }
             }
+        }
+    }
+
+    /**
+     * Publish job event to Kafka for real-time notifications
+     */
+    private void publishJobEvent(Job job) {
+        try {
+            JobMatchEvent event = new JobMatchEvent();
+            event.setJobId(job.getId());
+            event.setTitle(job.getTitle());
+            event.setCompany(job.getCompany());
+            event.setLocation(job.getLocation());
+            event.setJobType(job.getJobType());
+            event.setDescription(job.getDescription());
+            event.setUrl(job.getUrl());
+            event.setEventType("NEW_JOB");
+            
+            // Parse tags if available
+            if (job.getTags() != null && !job.getTags().isEmpty()) {
+                try {
+                    JsonNode tagsNode = objectMapper.readTree(job.getTags());
+                    if (tagsNode.isArray()) {
+                        java.util.List<String> tagsList = new java.util.ArrayList<>();
+                        tagsNode.forEach(tag -> tagsList.add(tag.asText()));
+                        event.setTags(tagsList);
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to parse tags for job {}", job.getId());
+                }
+            }
+            
+            jobEventProducer.sendJobEvent(event);
+        } catch (Exception e) {
+            log.error("Failed to publish job event for job {}", job.getId(), e);
+            // Don't fail the job creation if Kafka publish fails
         }
     }
 }

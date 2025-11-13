@@ -1,0 +1,124 @@
+/* Notifications Component Styles */
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+/* Notification card hover effect */
+.cursor-pointer:hover {
+  transform: translateY(-2px);
+}
+
+/* Unread indicator pulse */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.bg-blue-600.rounded-full {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Match score progress bar animation */
+.h-full.transition-all {
+  transition: width 0.5s ease-in-out;
+}
+
+/* Button hover effects */
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Loading spinner */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rounded-lg.shadow-md {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Notification card states */
+.bg-blue-50 {
+  border-left: 4px solid #3b82f6;
+}
+
+.dark .dark\:bg-blue-900\/20 {
+  border-left: 4px solid #60a5fa;
+}
+
+/* Empty state icon animation */
+svg.w-20 {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Badge styles */
+.inline-block.px-3.py-1 {
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+
+/* Pagination buttons */
+.px-4.py-2.border {
+  font-weight: 500;
+}
+
+/* Custom scrollbar for notifications list */
+.space-y-4 {
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.space-y-4::-webkit-scrollbar {
+  width: 6px;
+}
+
+.space-y-4::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.space-y-4::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 3px;
+}
+
+.space-y-4::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+
+.dark .space-y-4::-webkit-scrollbar-thumb {
+  background: #4a5568;
+}
+
+.dark .space-y-4::-webkit-scrollbar-thumb:hover {
+  background: #718096;
+}

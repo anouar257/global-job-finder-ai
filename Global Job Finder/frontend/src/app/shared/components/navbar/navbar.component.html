@@ -1,0 +1,205 @@
+<nav class="bg-white dark:bg-gray-800 shadow-lg sticky top-0 z-50 border-b-2 border-gray-300 dark:border-gray-700" (click)="onDocumentClick($event)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <!-- Logo and Brand -->
+      <div class="flex items-center">
+        <a routerLink="/" class="flex items-center space-x-2">
+          <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"></path>
+          </svg>
+          <span class="text-xl font-bold text-gray-900 dark:text-white">Global Job Finder</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation avec couleurs modernes -->
+      <div *ngIf="isLoggedIn" class="hidden md:flex items-center space-x-6">
+        <a routerLink="/jobs" routerLinkActive="text-blue-600 bg-blue-50 dark:bg-blue-900/20" class="px-3 py-2 rounded-lg text-gray-800 dark:text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 font-medium transition-all">
+          Jobs
+        </a>
+        <a routerLink="/favorites" routerLinkActive="text-blue-600 bg-blue-50 dark:bg-blue-900/20" class="px-3 py-2 rounded-lg text-gray-800 dark:text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 font-medium transition-all">
+          Favorites
+        </a>
+        <a routerLink="/preferences" routerLinkActive="text-blue-600 bg-blue-50 dark:bg-blue-900/20" class="px-3 py-2 rounded-lg text-gray-800 dark:text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 font-medium transition-all">
+          Preferences
+        </a>
+        <a routerLink="/profile" routerLinkActive="text-blue-600 bg-blue-50 dark:bg-blue-900/20" class="px-3 py-2 rounded-lg text-gray-800 dark:text-gray-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 font-medium transition-all">
+          Profile
+        </a>
+
+        <!-- Notification Bell avec style moderne -->
+        <div class="relative notification-dropdown-container">
+          <button
+            (click)="toggleNotificationDropdown(); $event.stopPropagation()"
+            class="relative p-2 rounded-lg text-gray-700 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 focus:outline-none transition-all"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+            </svg>
+            
+            <!-- Unread Badge -->
+            <span
+              *ngIf="unreadCount > 0"
+              class="absolute top-0 right-0 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-600 rounded-full"
+            >
+              {{ unreadCount > 99 ? '99+' : unreadCount }}
+            </span>
+
+            <!-- Connection Status Indicator -->
+            <span
+              [class.bg-green-500]="isConnected"
+              [class.bg-red-500]="!isConnected"
+              class="absolute bottom-0 right-0 w-2 h-2 rounded-full"
+              [title]="isConnected ? 'Connected' : 'Disconnected'"
+            ></span>
+          </button>
+
+          <!-- Notification Dropdown avec style moderne -->
+          <div
+            *ngIf="showNotificationDropdown"
+            class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50"
+            (click)="$event.stopPropagation()"
+          >
+            <!-- Dropdown Header -->
+            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
+              <button
+                *ngIf="unreadCount > 0"
+                (click)="markAllAsRead()"
+                class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Mark all as read
+              </button>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="max-h-96 overflow-y-auto">
+              <!-- Empty State -->
+              <div *ngIf="recentNotifications.length === 0" class="px-4 py-8 text-center">
+                <svg class="w-12 h-12 mx-auto text-gray-400 dark:text-gray-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <p class="text-gray-600 dark:text-gray-400 text-sm">No notifications yet</p>
+                <a routerLink="/preferences" (click)="closeNotificationDropdown()" class="text-blue-600 dark:text-blue-400 text-sm hover:underline mt-2 inline-block">
+                  Set your preferences
+                </a>
+              </div>
+
+              <!-- Notification Items -->
+              <div *ngFor="let notification of recentNotifications" class="notification-item">
+                <button
+                  (click)="viewNotification(notification)"
+                  [ngClass]="{'bg-blue-50': !notification.read, 'dark:bg-blue-900/10': !notification.read}"
+                  class="w-full px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition text-left border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                >
+                  <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 mt-1">
+                      <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {{ notification.jobTitle }}
+                      </p>
+                      <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        {{ notification.company }} • Match: {{ notification.matchScore }}%
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                        {{ formatDate(notification.createdAt) }}
+                      </p>
+                    </div>
+                    <div *ngIf="!notification.read" class="flex-shrink-0">
+                      <span class="inline-block w-2 h-2 bg-blue-600 rounded-full"></span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dropdown Footer -->
+            <div class="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+              <button
+                (click)="viewAllNotifications()"
+                class="w-full text-center text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                View all notifications
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Mode Toggle Global -->
+        <div class="flex items-center">
+          <button
+            (click)="toggleDarkMode()"
+            class="p-2 rounded-lg text-gray-700 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-400 dark:hover:bg-blue-900/20 focus:outline-none transition-all"
+            title="Toggle Theme"
+          >
+            @if (isDarkMode) {
+              <div class="flex items-center gap-2">
+                <span class="text-xl">☀️</span>
+                <span class="hidden lg:block text-sm font-medium">Clair</span>
+              </div>
+            } @else {
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🌙</span>
+                <span class="hidden lg:block text-sm font-medium">Sombre</span>
+              </div>
+            }
+          </button>
+        </div>
+
+        <!-- User Menu avec style moderne -->
+        <div class="flex items-center space-x-3">
+          <span class="text-sm font-medium text-gray-800 dark:text-gray-300">{{ userEmail }}</span>
+          <button
+            (click)="logout()"
+            class="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all font-medium shadow-sm hover:shadow-md"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Not Logged In -->
+      <div *ngIf="!isLoggedIn" class="hidden md:flex items-center space-x-4">
+        <a routerLink="/login" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition">
+          Login
+        </a>
+        <a routerLink="/register" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
+          Register
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button
+        (click)="toggleMobileMenu()"
+        class="md:hidden p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 focus:outline-none"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path *ngIf="!showMobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          <path *ngIf="showMobileMenu" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div *ngIf="showMobileMenu && isLoggedIn" class="md:hidden border-t border-gray-200 dark:border-gray-700 py-4">
+      <div class="space-y-2">
+        <a routerLink="/jobs" (click)="toggleMobileMenu()" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Jobs</a>
+        <a routerLink="/favorites" (click)="toggleMobileMenu()" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Favorites</a>
+        <a routerLink="/preferences" (click)="toggleMobileMenu()" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Preferences</a>
+        <a routerLink="/notifications" (click)="toggleMobileMenu()" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+          Notifications
+          <span *ngIf="unreadCount > 0" class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-600 text-white">
+            {{ unreadCount }}
+          </span>
+        </a>
+        <a routerLink="/profile" (click)="toggleMobileMenu()" class="block px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Profile</a>
+        <button (click)="logout(); toggleMobileMenu()" class="w-full text-left px-4 py-2 text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded font-medium">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>

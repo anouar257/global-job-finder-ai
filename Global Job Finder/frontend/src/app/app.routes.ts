@@ -4,7 +4,7 @@ import { authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/jobs',
+    redirectTo: '/login',
     pathMatch: 'full'
   },
   {
@@ -31,7 +31,17 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'preferences',
+    loadComponent: () => import('./features/preferences/preferences.component').then(m => m.PreferencesComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'notifications',
+    loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: '**',
-    redirectTo: '/jobs'
+    redirectTo: '/login'
   }
 ];

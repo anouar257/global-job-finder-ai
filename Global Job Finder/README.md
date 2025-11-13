@@ -1,28 +1,42 @@
 # 🌍 Global Job Finder AI
 
-A simplified microservices system for finding and summarizing job opportunities using AI.
+Plateforme moderne de recherche d'emploi avec authentification centralisée, analyse de CV par IA, et architecture microservices.
 
-## 🏗️ Architecture
+## 🏗️ Architecture Microservices
 
-This project consists of 3 main components:
+Ce projet utilise une architecture microservices moderne avec 4 services principaux :
 
-1. **backend/** - Services backend
-   - **Job Portal Service** (Spring Boot 3.x)
-     - JWT authentication with Spring Security
-     - Job CRUD operations with JPA
-     - Search, Filter, and Pagination
-     - Scheduled task to fetch jobs from external APIs every 12 hours
-     - REST client integration with AI service
-     - MySQL database
-   - **AI Summarizer Service** (Python FastAPI)
-     - Lightweight NLP using Sumy (LSA algorithm)
-     - Single endpoint: POST /summarize
-     - No database required
+### **1. Auth Service** 🔐 (Port 9000)
+- Authentification centralisée JWT
+- Register & Login utilisateurs
+- Access + Refresh tokens
+- BCrypt password hashing
+- Role-based authorization (USER/ADMIN)
+- Validation de tokens
+- Base de données: `auth_db` (users)
 
-2. **frontend/** - Angular 18 + Tailwind CSS
-   - User authentication (Login/Register)
-   - Job search with advanced filters
-   - Job details modal with AI-generated summaries
+### **2. Job Portal Service** 💼 (Port 8080)
+- CRUD des offres d'emploi
+- Recherche, filtres, pagination
+- Upload et analyse de CV
+- Intégration APIs externes (Remotive, Arbeitnow)
+- Scheduler automatique (jobs fetch toutes les 12h)
+- Base de données: `job_portal_db` (jobs)
+
+### **3. AI Summarizer Service** 🤖 (Port 8000)
+- Analyse de CV (PDF/DOCX)
+- Extraction de compétences
+- Extraction d'entreprises
+- Résumé d'expérience
+- Technologies: spaCy, PyMuPDF, python-docx
+
+### **4. Frontend** 🌐 (Port 4200)
+- Angular 17+ standalone components
+- Authentification via Auth Service
+- Interface moderne glassmorphism
+- Dark mode
+- Upload et analyse de CV
+- Gestion de profil utilisateur
 
 ## 🚀 Quick Start
 
@@ -37,23 +51,39 @@ docker-compose up --build
 
 ### Access the Application
 - **Frontend**: http://localhost:4200
-- **Backend API**: http://localhost:8080
-- **AI Service**: http://localhost:8000
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **Auth Service**: http://localhost:9000 | Swagger: http://localhost:9000/swagger-ui.html
+- **Job Service**: http://localhost:8080 | Swagger: http://localhost:8080/swagger-ui/index.html
+- **AI Service**: http://localhost:8000 | Docs: http://localhost:8000/docs
+- **MySQL**: localhost:3306 (auth_db, job_portal_db)
 
-## 📥 Manual Job Fetch (For Testing)
+## 🧪 Tests Rapides
 
-After starting the services, trigger job fetching manually:
-
+### Test Authentification
 ```bash
-# Trigger job fetch from both APIs
-curl -X POST http://localhost:8080/api/admin/fetch-jobs
+# Register
+curl -X POST http://localhost:9000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"fullName":"Test User","email":"test@example.com","password":"test123"}'
 
-# Check how many jobs are in the database
-curl http://localhost:8080/api/admin/job-count
+# Login
+curl -X POST http://localhost:9000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"test123"}'
 ```
 
-The system will automatically fetch jobs every 12 hours, but you can use the manual trigger anytime for testing.
+### Test Jobs
+```bash
+# Fetch jobs manuellement
+curl -X POST http://localhost:8080/api/admin/fetch-jobs
+
+# Vérifier le nombre de jobs
+curl http://localhost:8080/api/admin/job-count
+
+# Rechercher des jobs
+curl http://localhost:8080/api/jobs/search
+```
+
+Le système récupère automatiquement des jobs toutes les 12 heures.
 
 ## 📊 External APIs Used
 - **Remotive API**: https://remotive.com/api/remote-jobs

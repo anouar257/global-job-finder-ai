@@ -1,0 +1,162 @@
+/* Navbar Component Styles */
+
+/* Smooth transitions */
+nav {
+  transition: all 0.3s ease;
+}
+
+/* Notification badge pulse animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
+.bg-red-600.rounded-full {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Dropdown animation */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.absolute.right-0.mt-2 {
+  animation: slideDown 0.2s ease-out;
+}
+
+/* Notification item hover */
+.notification-item button:hover {
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+.dark .notification-item button:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* Connection status indicator pulse */
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.bg-green-500 {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.bg-red-500 {
+  animation: none;
+}
+
+/* Link active state */
+[routerLinkActive="text-blue-600"] {
+  position: relative;
+}
+
+[routerLinkActive="text-blue-600"].text-blue-600::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 2px;
+}
+
+/* Mobile menu slide animation */
+@keyframes slideIn {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 500px;
+    opacity: 1;
+  }
+}
+
+.md\:hidden.border-t {
+  animation: slideIn 0.3s ease-out;
+  overflow: hidden;
+}
+
+/* Scrollbar for dropdown */
+.max-h-96::-webkit-scrollbar {
+  width: 6px;
+}
+
+.max-h-96::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.max-h-96::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 3px;
+}
+
+.max-h-96::-webkit-scrollbar-thumb:hover {
+  background: #a0aec0;
+}
+
+.dark .max-h-96::-webkit-scrollbar-thumb {
+  background: #4a5568;
+}
+
+.dark .max-h-96::-webkit-scrollbar-thumb:hover {
+  background: #718096;
+}
+
+/* Button hover effects */
+button:hover {
+  transform: translateY(-1px);
+  transition: transform 0.2s ease;
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Logo animation */
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+svg.w-8:hover {
+  animation: rotate 0.5s ease-in-out;
+}
+
+/* Notification dot animation */
+.w-2.h-2.rounded-full {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Dropdown shadow */
+.shadow-xl {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.dark .shadow-xl {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+}

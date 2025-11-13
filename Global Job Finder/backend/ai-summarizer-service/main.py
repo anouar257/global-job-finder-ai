@@ -249,8 +249,22 @@ async def parse_cv(file: UploadFile = File(...)):
         skills = extract_skills(text)
         companies = extract_companies(text)
         
-        # Generate experience summary
-        experience_summary = text[:500] if len(text) > 500 else text
+        # Generate experience summary using NLP summarization
+        try:
+            # Parse the CV text for summarization
+            parser = PlaintextParser.from_string(text, Tokenizer("english"))
+            summarizer = LsaSummarizer()
+            
+            # Generate a 3-sentence summary
+            summary_sentences = summarizer(parser.document, 3)
+            experience_summary = " ".join(str(sentence) for sentence in summary_sentences)
+            
+            # If summary is too short or empty, use first 500 chars as fallback
+            if not experience_summary or len(experience_summary) < 50:
+                experience_summary = text[:500] if len(text) > 500 else text
+        except:
+            # Fallback to first 500 chars if summarization fails
+            experience_summary = text[:500] if len(text) > 500 else text
         
         logger.info(f"Successfully parsed CV: {len(skills)} skills found, {len(companies)} companies found")
         

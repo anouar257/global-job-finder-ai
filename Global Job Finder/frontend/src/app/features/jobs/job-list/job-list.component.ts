@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { JobService, Job, JobSearchParams } from '../../../core/services/job.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-job-list',
@@ -12,7 +14,7 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './job-list.component.html',
   styleUrls: ['./job-list.component.css']
 })
-export class JobListComponent implements OnInit {
+export class JobListComponent implements OnInit, OnDestroy {
   jobs: Job[] = [];
   selectedJob: Job | null = null;
   jobSummary = '';
@@ -43,42 +45,36 @@ export class JobListComponent implements OnInit {
   // Skeleton
   skeletonArray = Array(6).fill(0);
 
+  // Cleanup
+  private destroy$ = new Subject<void>();
+
   constructor(
     private jobService: JobService,
     private authService: AuthService,
+    private themeService: ThemeService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.loadTheme();
+    // Subscribe to global theme
+    this.themeService.isDarkMode$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(isDark => {
+        this.isDarkMode = isDark;
+      });
+
     this.loadFavorites();
     this.searchJobs();
+    // Log favorites count for debugging
+    console.log('Favorites loaded:', this.favorites.size);
   }
 
-  loadTheme(): void {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      this.isDarkMode = savedTheme === 'dark';
-    } else {
-      this.isDarkMode = false; // Mode clair par défaut
-      localStorage.setItem('theme', 'light');
-    }
-    this.applyTheme();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  applyTheme(): void {
-    if (this.isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }
-
-  toggleDarkMode(): void {
-    this.isDarkMode = !this.isDarkMode;
-    this.applyTheme();
-    localStorage.setItem('theme', this.isDarkMode ? 'dark' : 'light');
-  }
+  // Theme methods removed - now handled globally by ThemeService
 
   loadFavorites(): void {
     const saved = localStorage.getItem('favorites');

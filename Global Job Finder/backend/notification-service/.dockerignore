@@ -1,0 +1,6 @@
+target/
+.mvn/
+*.class
+*.log
+*.jar
+.gitignore

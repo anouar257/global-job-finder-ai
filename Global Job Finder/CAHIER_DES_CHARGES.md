@@ -88,10 +88,10 @@
 
 | Technologie | Version | Usage |
 |------------|---------|-------|
-| **Angular** | 17.3.0 | Framework SPA |
-| **TypeScript** | 5.4 | Langage |
-| **Tailwind CSS** | 3.4.1 | Styling |
-| **RxJS** | 7.8 | Réactivité |
+| **Angular** | 18.0.0 | Framework SPA |
+| **TypeScript** | 5.4.0 | Langage |
+| **Tailwind CSS** | 3.4.3 | Styling |
+| **RxJS** | 7.8.0 | Réactivité |
 | **HttpClient** | - | Requêtes HTTP |
 
 **Composants Clés** :
@@ -100,7 +100,28 @@
 - Signals pour la réactivité
 - Lazy loading des routes
 
-### 3.2 Backend - Job Portal Service
+### 3.2 Backend - Auth Service
+
+| Technologie | Version | Usage |
+|------------|---------|-------|
+| **Spring Boot** | 3.3.0 | Framework Backend |
+| **Java** | 17 LTS | Langage |
+| **Maven** | 3.9+ | Build |
+| **MySQL** | 8.0 | Base de données |
+| **Hibernate** | 6.4 | ORM |
+| **JWT** | 0.12.5 | Authentification |
+| **BCrypt** | - | Hash mots de passe |
+| **Lombok** | - | Réduction code boilerplate |
+| **SpringDoc OpenAPI** | 2.3.0 | Documentation |
+
+**Modules Spring** :
+- Spring Web (REST)
+- Spring Data JPA
+- Spring Security
+- Spring Validation
+- Spring Actuator
+
+### 3.3 Backend - Job Portal Service
 
 | Technologie | Version | Usage |
 |------------|---------|-------|
@@ -109,9 +130,9 @@
 | **Maven** | 3.9+ | Build |
 | **MySQL** | 8.0 | Base de données |
 | **Hibernate** | 6.3 | ORM |
-| **JWT** | - | Authentification |
-| **BCrypt** | - | Hash mots de passe |
-| **SpringDoc OpenAPI** | 2.x | Documentation |
+| **JWT** | 0.12.3 | Authentification |
+| **Lombok** | - | Réduction code boilerplate |
+| **SpringDoc OpenAPI** | 2.3.0 | Documentation |
 
 **Modules Spring** :
 - Spring Web (REST)
@@ -120,7 +141,7 @@
 - Spring Validation
 - Spring Scheduler
 
-### 3.3 Backend - AI Summarizer Service
+### 3.4 Backend - AI Summarizer Service
 
 | Technologie | Version | Usage |
 |------------|---------|-------|
@@ -134,7 +155,7 @@
 | **Pydantic** | 2.5.3 | Validation |
 | **python-multipart** | 0.0.6 | Upload fichiers |
 
-### 3.4 Infrastructure
+### 3.5 Infrastructure
 
 | Technologie | Version | Usage |
 |------------|---------|-------|
@@ -150,59 +171,73 @@
 ### 4.1 Vue d'Ensemble
 
 ```
-┌─────────────────────────────────────┐
-│      FRONTEND (Angular 17)          │
-│  Port: 4200                         │
-│  - Components                       │
-│  - Services                         │
-│  - Guards                           │
-└─────────────────────────────────────┘
-              │ HTTP REST
-              ▼
-┌─────────────────────────────────────┐
-│   JOB PORTAL SERVICE (Spring Boot)  │
-│  Port: 8080                         │
-│  - Controllers                      │
-│  - Services                         │
-│  - Repositories                     │
-│  - Security (JWT)                   │
-│  - Scheduler (Cron 12h)             │
-└─────────────────────────────────────┘
-       │            │
-       │            │ HTTP
-       │            ▼
-       │   ┌─────────────────────────┐
-       │   │  EXTERNAL APIs          │
-       │   │  - Remotive             │
-       │   │  - ArbeitNow            │
-       │   └─────────────────────────┘
-       │
-       │ HTTP
-       ▼
-┌─────────────────────────────────────┐
-│  AI SUMMARIZER (FastAPI)            │
-│  Port: 8000                         │
-│  - NLP Analysis                     │
-│  - CV Parsing                       │
-│  - Text Summary                     │
-└─────────────────────────────────────┘
-       │
-       ▼
-┌─────────────────────────────────────┐
-│    DATABASE (MySQL 8.0)             │
-│  Port: 3306                         │
-│  - users                            │
-│  - jobs                             │
-│  - user_favorite_jobs               │
-└─────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│           FRONTEND (Angular 18)                    │
+│  Port: 4200 (Dev) / 80 (Prod Docker)             │
+│  - Components | Services | Guards | Interceptors │
+└──────────────────────────────────────────────────────────┘
+                  │ HTTP REST (JWT Token)
+        ┌─────────┼──────────┐
+        │          │          │
+        ▼          ▼          ▼
+┌───────────┐ ┌─────────────────┐ ┌──────────────┐
+│  AUTH      │ │  JOB PORTAL     │ │  AI SERVICE  │
+│ SERVICE   │ │    SERVICE       │ │ (FastAPI)   │
+│(Spring)  │ │  (Spring)       │ │ Port: 8000  │
+│Port: 9000│ │  Port: 8080     │ │- CV Parse  │
+│           │ │                │ │- Summarize │
+│- Register │ │- Jobs CRUD    │ └──────────────┘
+│- Login    │ │- CV Upload    │         ▲
+│- JWT      │ │- Favorites    │         │ HTTP
+└───────────┘ │- Scheduler    │─────────┘
+     │       └─────────────────┘
+     │                │
+     │                │ HTTP
+     │                ▼
+     │       ┌─────────────────┐
+     │       │  EXTERNAL APIs  │
+     │       │  - Remotive     │
+     │       │  - ArbeitNow    │
+     │       └─────────────────┘
+     │                │
+     ▼                ▼
+┌─────────────┐ ┌─────────────────────┐
+│ MySQL DB    │ │ MySQL DB            │
+│  auth_db    │ │  job_portal_db      │
+│ Port: 3306  │ │  Port: 3306         │
+│             │ │                     │
+│- users     │ │- jobs              │
+│             │ │- user_favorite_jobs│
+└─────────────┘ └─────────────────────┘
 ```
 
-### 4.2 Patterns
+### 4.2 Architecture Microservices
 
-- **Frontend** : SPA, Reactive Programming, Lazy Loading
+**3 Microservices Indépendants** :
+
+1. **Auth Service** (Port 9000)
+   - Gestion authentification (Register/Login)
+   - Génération et validation JWT
+   - Base de données : `auth_db`
+
+2. **Job Portal Service** (Port 8080)
+   - CRUD des offres d'emploi
+   - Gestion des favoris
+   - Scheduler (agrégation toutes les 12h)
+   - Proxy vers AI Service pour analyse CV
+   - Base de données : `job_portal_db`
+
+3. **AI Summarizer Service** (Port 8000)
+   - Analyse CV (PDF/DOCX)
+   - Résumé automatique texte
+   - Extraction compétences NLP
+
+### 4.3 Patterns
+
+- **Frontend** : SPA, Reactive Programming, Standalone Components, Lazy Loading
 - **Backend** : Layered Architecture (Controller → Service → Repository)
-- **Microservices** : Communication REST, Indépendance des services
-- **Sécurité** : JWT Stateless, CORS, BCrypt
+- **Microservices** : Communication REST, Indépendance des services, Health checks
+- **Sécurité** : JWT Stateless, CORS, BCrypt, Spring Security
 
 ---
 
@@ -219,7 +254,7 @@
 
 **Endpoint** :
 ```
-POST /api/auth/register
+POST http://localhost:9000/auth/register
 Body: {fullName, email, password}
 Response: {token, email, fullName, role}
 ```
@@ -233,7 +268,7 @@ Response: {token, email, fullName, role}
 
 **Endpoint** :
 ```
-POST /api/auth/login
+POST http://localhost:9000/auth/login
 Body: {email, password}
 Response: {token, email, fullName, role}
 ```
@@ -339,7 +374,14 @@ Response: {
 
 ## 6. BASE DE DONNÉES
 
-### 6.1 Schéma MySQL
+### 6.1 Vue d'Ensemble
+
+Le projet utilise **2 bases de données MySQL distinctes** pour une meilleure séparation des responsabilités :
+
+1. **auth_db** : Gestion des utilisateurs et authentification (Auth Service)
+2. **job_portal_db** : Gestion des offres d'emploi et favoris (Job Portal Service)
+
+### 6.2 Base de données : auth_db
 
 #### Table `users`
 ```sql
@@ -351,8 +393,10 @@ CREATE TABLE users (
     role ENUM('USER', 'ADMIN') DEFAULT 'USER',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_email (email)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
+
+### 6.3 Base de données : job_portal_db
 
 #### Table `jobs`
 ```sql
@@ -372,7 +416,7 @@ CREATE TABLE jobs (
     INDEX idx_location (location),
     INDEX idx_job_type (job_type),
     FULLTEXT idx_search (title, description, company)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
 #### Table `user_favorite_jobs` (Many-to-Many)
@@ -381,23 +425,27 @@ CREATE TABLE user_favorite_jobs (
     user_id BIGINT NOT NULL,
     job_id BIGINT NOT NULL,
     PRIMARY KEY (user_id, job_id),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Note: user_id référence la table users d'auth_db (lien inter-base)
 ```
 
 ---
 
 ## 7. APIs
 
-### 7.1 Endpoints Backend (Spring Boot)
+### 7.1 Endpoints Auth Service (Port 9000)
 
-#### Authentification
 | Méthode | Endpoint | Description | Auth |
 |---------|----------|-------------|------|
-| POST | `/api/auth/register` | Inscription | Non |
-| POST | `/api/auth/login` | Connexion | Non |
-| GET | `/api/auth/health` | Health check | Non |
+| POST | `/auth/register` | Inscription utilisateur | Non |
+| POST | `/auth/login` | Connexion utilisateur | Non |
+| GET | `/auth/health` | Health check | Non |
+
+**Base URL** : `http://localhost:9000`
+
+### 7.2 Endpoints Job Portal Service (Port 8080)
 
 #### Jobs
 | Méthode | Endpoint | Description | Auth |
@@ -405,14 +453,28 @@ CREATE TABLE user_favorite_jobs (
 | GET | `/api/jobs/search` | Liste + recherche | Non |
 | GET | `/api/jobs/{id}` | Détails d'une offre | Non |
 | GET | `/api/jobs/{id}/summarize` | Résumé IA | Non |
+| POST | `/api/jobs/fetch` | Déclencher agrégation | Oui |
 
 #### CV
 | Méthode | Endpoint | Description | Auth |
 |---------|----------|-------------|------|
-| POST | `/api/cv/parse` | Analyse CV | Non |
-| GET | `/api/cv/health` | Health check | Non |
+| POST | `/api/cv/parse` | Analyse CV (proxy vers AI) | Non |
 
-### 7.2 Endpoints AI Service (FastAPI)
+#### Favoris
+| Méthode | Endpoint | Description | Auth |
+|---------|----------|-------------|------|
+| POST | `/api/favorites/{jobId}` | Ajouter favori | Oui |
+| DELETE | `/api/favorites/{jobId}` | Retirer favori | Oui |
+| GET | `/api/favorites` | Liste favoris | Oui |
+
+#### Health
+| Méthode | Endpoint | Description | Auth |
+|---------|----------|-------------|------|
+| GET | `/actuator/health` | Health check | Non |
+
+**Base URL** : `http://localhost:8080`
+
+### 7.3 Endpoints AI Service (Port 8000)
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
@@ -420,7 +482,9 @@ CREATE TABLE user_favorite_jobs (
 | POST | `/summarize` | Résumé de texte |
 | POST | `/parse-cv` | Analyse CV |
 
-### 7.3 APIs Externes
+**Base URL** : `http://localhost:8000`
+
+### 7.4 APIs Externes
 
 #### Remotive API
 ```
@@ -460,17 +524,29 @@ Response: {data: [{...}]}
 
 ### 8.4 Endpoints Publics
 
-- `/api/auth/**` : Authentification
-- `/api/jobs/**` : Offres d'emploi
+**Auth Service (Port 9000)** :
+- `/auth/**` : Authentification (register, login)
+- `/auth/health` : Health check
+- `/swagger-ui/**` : Documentation API
+
+**Job Portal Service (Port 8080)** :
+- `/api/jobs/**` : Offres d'emploi (search, details)
 - `/api/cv/**` : Analyse CV
-- `/swagger-ui/**` : Documentation
 - `/actuator/health` : Health check
+- `/swagger-ui/**` : Documentation API
+
+**AI Service (Port 8000)** :
+- `/` : Health check
+- `/summarize` : Résumé texte
+- `/parse-cv` : Analyse CV
 
 ### 8.5 Protection
 
-- **Spring Security** : Configuration globale
-- **JWT Filter** : Validation token sur routes protégées
-- **Auth Guard** : Protection routes Angular
+- **Auth Service** : Génération et validation JWT
+- **Spring Security** : Configuration globale sur les 2 services Spring
+- **JWT Filter** : Validation token sur routes protégées (favoris, fetch jobs)
+- **Auth Guard** : Protection routes Angular (profile, favorites)
+- **HTTP Interceptor** : Ajout automatique du token JWT aux requêtes
 
 ---
 
@@ -484,10 +560,21 @@ services:
   mysql-db:
     image: mysql:8.0
     ports: ["3306:3306"]
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=job_portal_db
     
   ai-summarizer-service:
     build: ./backend/ai-summarizer-service
     ports: ["8000:8000"]
+    
+  auth-service:
+    build: ./backend/auth-service
+    ports: ["9000:9000"]
+    depends_on: [mysql-db]
+    environment:
+      - DB_NAME=auth_db
+      - JWT_SECRET=***
     
   job-portal-service:
     build: ./backend/job-portal-service
@@ -496,23 +583,34 @@ services:
     
   frontend:
     build: ./frontend
-    ports: ["4200:4200"]
+    ports: ["4200:80"]
+    depends_on: [auth-service, job-portal-service]
 ```
 
 ### 9.2 Variables d'Environnement
 
-**Backend** :
+**Auth Service** :
+```
+DB_HOST=mysql-db
+DB_PORT=3306
+DB_NAME=auth_db
+DB_USER=root
+DB_PASSWORD=rootpassword
+JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+```
+
+**Job Portal Service** :
 ```
 SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/job_portal_db
 SPRING_DATASOURCE_USERNAME=root
 SPRING_DATASOURCE_PASSWORD=rootpassword
 AI_SERVICE_URL=http://ai-summarizer-service:8000
-JWT_SECRET=...
 ```
 
 **Frontend** :
 ```
-API_URL=http://localhost:8080
+AUTH_API_URL=http://localhost:9000
+JOB_API_URL=http://localhost:8080
 ```
 
 ### 9.3 Commandes
@@ -525,6 +623,7 @@ docker-compose up --build -d
 docker-compose down
 
 # Voir les logs
+docker logs global-job-finder-auth
 docker logs global-job-finder-backend
 docker logs global-job-finder-ai
 docker logs global-job-finder-frontend
@@ -536,10 +635,15 @@ docker-compose up --build -d [service-name]
 ### 9.4 URLs
 
 - **Frontend** : http://localhost:4200
-- **Backend** : http://localhost:8080
+- **Auth Service** : http://localhost:9000
+  - Swagger UI : http://localhost:9000/swagger-ui.html
+- **Job Portal Service** : http://localhost:8080
+  - Swagger UI : http://localhost:8080/swagger-ui.html
+  - Actuator : http://localhost:8080/actuator/health
 - **AI Service** : http://localhost:8000
-- **Swagger UI** : http://localhost:8080/swagger-ui.html
+  - Docs : http://localhost:8000/docs
 - **MySQL** : localhost:3306
+  - Databases : `auth_db`, `job_portal_db`
 
 ---
 

@@ -1,38 +1,23 @@
-<div class="min-h-screen transition-colors duration-300">
-  <!-- Modern Header -->
-  <header class="bg-white dark:bg-slate-800 shadow-md sticky top-0 z-40 backdrop-blur-sm border-b border-blue-100 dark:border-slate-700">
+<div class="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 dark:bg-slate-900 transition-all duration-500">
+  <!-- Modern Header avec couleurs améliorées -->
+  <header class="bg-gray-50 dark:bg-slate-800 shadow-lg sticky top-0 z-40 backdrop-blur-sm border-b border-gray-200 dark:border-slate-700">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <div class="flex justify-between items-center">
         <div class="flex items-center gap-4">
           <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">🌍 Global Job Finder AI</h1>
-          <span class="hidden md:inline px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+          <span class="hidden md:inline px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-blue-900 text-gray-700 dark:text-blue-200 shadow-sm border border-gray-200 dark:border-transparent">
             {{ jobs.length }} offres
           </span>
         </div>
         <div class="flex items-center gap-3">
           <!-- Profile Button -->
-          <button (click)="goToProfile()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Mon Profil">
+          <button (click)="goToProfile()" class="p-2 rounded-lg hover:bg-white dark:hover:bg-gray-700 transition-colors shadow-sm hover:shadow-md" title="Mon Profil">
             <span class="text-xl">👤</span>
           </button>
 
-          <!-- Favorites Button -->
-          <button (click)="goToFavorites()" class="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            <span class="text-xl">❤️</span>
-            @if (favorites.size > 0) {
-              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                {{ favorites.size }}
-              </span>
-            }
-          </button>
+          <!-- Favorites Button supprimé pour éviter badge incorrect -->
           
-          <!-- Dark Mode Toggle -->
-          <button (click)="toggleDarkMode()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-            @if (isDarkMode) {
-              <span class="text-xl">☀️</span>
-            } @else {
-              <span class="text-xl">🌙</span>
-            }
-          </button>
+          <!-- Dark Mode Toggle retiré - Maintenant global dans navbar -->
           
           <!-- View Mode Toggle -->
           <button (click)="toggleViewMode()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors hidden md:block">

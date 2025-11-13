@@ -6,22 +6,22 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   margin: 0;
   padding: 0;
-  background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 50%, #faf5ff 100%);
-  color: #1a202c;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+  color: #1e293b;
   transition: background-color 0.3s ease, color 0.3s ease;
   font-weight: 500;
 }
 
-/* Light mode - Default */
+/* Light mode - Moderne et élégant avec contraste fort */
 html {
-  background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 50%, #faf5ff 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 50%, #e2e8f0 100%);
   color-scheme: light;
 }
 
 html body {
-  background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 50%, #faf5ff 100%);
-  color: #1a202c;
-  font-weight: 500;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 50%, #e2e8f0 100%);
+  color: #0f172a;
+  font-weight: 600;
 }
 
 /* Dark mode support - Modern Professional */
@@ -63,11 +63,21 @@ html.dark body {
     @apply flex items-center justify-center p-3 rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-300 bg-white dark:bg-gray-800;
   }
 
-  /* Modern Job Card */
+  /* Modern Job Card avec couleurs forcées */
   .job-card-modern {
     @apply rounded-xl shadow-sm hover:shadow-2xl transition-all duration-300 p-6 cursor-pointer transform hover:-translate-y-2;
-    background: linear-gradient(135deg, #ffffff 0%, #f9fbff 100%);
-    border: 1.5px solid #e0e7ff;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #e2e8f0;
+    color: #0f172a !important;
+  }
+  
+  .job-card-modern h3 {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+  
+  .job-card-modern p {
+    color: #475569 !important;
   }
   
   .job-card-modern:hover {
@@ -78,6 +88,15 @@ html.dark body {
   html.dark .job-card-modern {
     background: linear-gradient(135deg, #1e293b 0%, #1a2a3a 100%);
     border-color: #334155;
+    color: #e2e8f0 !important;
+  }
+  
+  html.dark .job-card-modern h3 {
+    color: #f1f5f9 !important;
+  }
+  
+  html.dark .job-card-modern p {
+    color: #cbd5e1 !important;
   }
   
   html.dark .job-card-modern:hover {
